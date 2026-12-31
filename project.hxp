@@ -1407,6 +1407,7 @@ class Project extends HXProject
     addAssetLibrary("default", shouldEmbed, shouldPreloadDefault);
     addAssetPath("assets/preload", "assets", "default", ["*"], exclude, shouldEmbed, "assets");
     addAsset("codebox-assets/online.png", "assets/images/codebox/online.png", "default", shouldEmbed);
+    addAsset("codebox-assets/online_bg.png", "assets/images/codebox/online_bg.png", "default", shouldEmbed);
 
     if (!HARDCODED_CREDITS.isEnabled(this))
     {
