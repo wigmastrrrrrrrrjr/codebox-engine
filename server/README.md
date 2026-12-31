@@ -4,6 +4,11 @@ Persistent WebSocket game server for Codebox Engine multiplayer, built on
 Cloudflare Workers + Durable Objects. One Durable Object instance owns one
 match room and runs the authoritative 60 Hz timeline.
 
+**Deployed Worker:** `https://codebox-match-server.csomeone301.workers.dev`  
+**Health check:** `GET /health`  
+**New match:** `POST /match/new`  
+**WebSocket:** `GET /ws/match/<matchId>`
+
 ## Architecture
 
 ```text
