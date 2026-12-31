@@ -70,6 +70,7 @@ class MainMenuState extends MusicBeatState
   // this should never be false on non-mobile targets.
   var hasUpgraded:Bool = false;
   var upgradeSparkles:FlxTypedSpriteGroup<UpgradeSparkle>;
+  var onlineButton:Null<FunkinButton> = null;
 
   public function new(_overrideMusic:Bool = false)
   {
@@ -308,6 +309,20 @@ class MainMenuState extends MusicBeatState
     });
     #end
 
+    // Corner Online button. This is available on both mobile and desktop
+    // builds so multiplayer can be opened from anywhere in the main menu.
+    onlineButton = new FunkinButton(FlxG.width - 190, 25);
+    onlineButton.loadGraphic(Paths.image('codebox/online'));
+    onlineButton.setGraphicSize(150, 150);
+    onlineButton.updateHitbox();
+    onlineButton.scrollFactor.set(0, 0);
+    onlineButton.onUp.add(function()
+    {
+      FunkinSound.playOnce(Paths.sound('confirmMenu'));
+      startExitState(() -> new funkin.online.OnlineState());
+    });
+    add(onlineButton);
+
     super.create();
 
     // This has to come AFTER!
@@ -448,6 +463,7 @@ class MainMenuState extends MusicBeatState
     if (optionsButton != null) FlxTween.tween(optionsButton, {alpha: 0}, fadeOutDuration, {ease: FlxEase.quadOut});
     if (backButton != null) FlxTween.tween(backButton, {alpha: 0}, fadeOutDuration, {ease: FlxEase.quadOut});
     #end
+    if (onlineButton != null) FlxTween.tween(onlineButton, {alpha: 0}, fadeOutDuration, {ease: FlxEase.quadOut});
 
     FlxTimer.wait(fadeOutDuration, () ->
     {
@@ -497,6 +513,11 @@ class MainMenuState extends MusicBeatState
       backButton.enabled = backButton.active;
     }
     #end
+
+    if (onlineButton != null)
+    {
+      onlineButton.active = canInteract;
+    }
   }
 
   function handleInputs():Void

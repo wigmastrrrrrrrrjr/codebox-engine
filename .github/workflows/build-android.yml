@@ -12,6 +12,7 @@ on:
       - 'assets/**'
       - 'art/**'
       - 'codebox-icons/**'
+      - 'codebox-assets/**'
       - '.github/workflows/build-android.yml'
 
 permissions:
