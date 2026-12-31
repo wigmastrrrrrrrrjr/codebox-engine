@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "updatedAt": "2026-12-31T00:00:00Z",
+  "engines": [
+    {
+      "id": "fpsplus",
+      "name": "FPS Plus",
+      "upstream": "https://github.com/ThatRozebudDude/FPS-Plus-Public",
+      "version": "9.0.0",
+      "commit": "5fd94ede65a4ae804524d8e07d405fec054853cd",
+      "license": "NOASSERTION",
+      "authors": "Rozebud and contributors",
+      "description": "High-framerate layer with an unlocked FPS cap, FPS counter, rebuilt input system, Polymod HScript support and a config menu.",
+      "features": [
+        "Unlocked/high FPS support",
+        "In-game FPS counter",
+        "Rebuilt input system",
+        "Polymod + HScript mods",
+        "In-game config menu"
+      ],
+      "popular": true,
+      "exclusiveSlots": ["input-engine", "fps-unlock"],
+      "conflicts": [],
+      "conflictReasons": {},
+      "tools": [],
+      "inspectedHaxeFiles": 205,
+      "inspectionNotes": "Inspected 205 Haxe files. First engine ported into Codebox Engine; compiled hooks provide framerate unlock and FPS overlay.",
+      "ported": true
+    }
+  ]
+}

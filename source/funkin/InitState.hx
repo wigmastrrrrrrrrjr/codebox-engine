@@ -75,6 +75,9 @@ class InitState extends FlxState
     // Flixel has already loaded the save data, so we can just use it.
     Preferences.init();
 
+    // Apply FPS Plus runtime behavior when its engine layer is active.
+    funkin.codebox.CodeboxFpsPlus.apply();
+
     // Load controls from save data.
     PlayerSettings.init();
 
@@ -343,6 +346,9 @@ class InitState extends FlxState
       FlxG.drawFramerate = Preferences.framerate;
     }
     #end
+
+    // Re-apply FPS Plus after focus changes reset the framerate cap.
+    funkin.codebox.CodeboxFpsPlus.apply();
 
     #if FEATURE_LOST_FOCUS_VOLUME
     if (FlxG.sound.muted || FlxG.sound.volume == 0 || FlxG.autoPause) return;

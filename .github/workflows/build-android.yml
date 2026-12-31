@@ -11,6 +11,7 @@ on:
       - 'templates/**'
       - 'assets/**'
       - 'art/**'
+      - 'codebox-icons/**'
       - '.github/workflows/build-android.yml'
 
 permissions:

@@ -5,6 +5,8 @@ import flixel.text.FlxText;
 import flixel.util.FlxColor;
 import funkin.codebox.CodeboxEngine;
 import funkin.codebox.CodeboxEngine.ConflictInfo;
+import funkin.codebox.CodeboxFpsPlus;
+import funkin.codebox.CodeboxRemoteCatalog;
 import funkin.codebox.CodeboxRuntime;
 import funkin.codebox.EngineCatalog;
 import funkin.codebox.EngineCatalog.EngineDefinition;
@@ -34,7 +36,8 @@ private typedef MenuEntryMeta =
 class CodeboxEnginesMenu extends Page<OptionsState.OptionsMenuPageName>
 {
   static final CAMERA_MARGIN:Int = 150;
-  static final ITEM_SPACING:Int = 72;
+  static final ITEM_SPACING:Int = 56;
+  static final ITEM_SCALE:Float = 0.72;
 
   var items:TextMenuList;
   var descText:FlxText;
@@ -45,6 +48,7 @@ class CodeboxEnginesMenu extends Page<OptionsState.OptionsMenuPageName>
   var engineItems:Array<TextMenuItem> = [];
   var entryMeta:Array<MenuEntryMeta> = [];
   var toolItems:Map<String, TextMenuItem> = new Map();
+  var refreshItem:TextMenuItem;
   var defaultsItem:TextMenuItem;
   var backItem:TextMenuItem;
 
@@ -68,14 +72,15 @@ class CodeboxEnginesMenu extends Page<OptionsState.OptionsMenuPageName>
 
     toolItems.set('botplay', addItem('', 'tool', 'botplay', function() onToolPressed('botplay')));
     toolItems.set('practice', addItem('', 'tool', 'practice', function() onToolPressed('practice')));
+    refreshItem = addItem('REFRESH ENGINE LIST', 'refresh', '', onRefreshList);
     defaultsItem = addItem('RESTORE POPULAR DEFAULTS', 'defaults', '', onRestoreDefaults);
     backItem = addItem('BACK', 'back', '', exit);
 
     camFocusPoint = new FlxObject(0, 0, 140, 70);
     add(camFocusPoint);
 
-    descText = new FlxText(40, FlxG.height - 150, FlxG.width - 300, '', 22);
-    descText.setFormat(Paths.font('vcr.ttf'), 22, FlxColor.WHITE, FlxTextAlign.LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+    descText = new FlxText(50, FlxG.height - 130, FlxG.width - 100, '', 18);
+    descText.setFormat(Paths.font('vcr.ttf'), 18, FlxColor.WHITE, FlxTextAlign.LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
     descText.borderSize = 2;
     descText.wordWrap = true;
     descText.scrollFactor.set(0, 0);
@@ -99,11 +104,27 @@ class CodeboxEnginesMenu extends Page<OptionsState.OptionsMenuPageName>
 
   function addItem(label:String, kind:String, id:String, callback:Void->Void):TextMenuItem
   {
-    final y = 50 + items.length * ITEM_SPACING;
+    final y = 60 + items.length * ITEM_SPACING;
     final item = items.createItem(0, y, label, AtlasFont.BOLD, callback, true);
-    item.screenCenter(X);
     entryMeta.push({kind: kind, id: id});
+    layoutItem(item);
     return item;
+  }
+
+  /**
+   * The bitmap menu font is very large on phones. Scale the label down and
+   * keep the clickable item width/height in sync for touch controls.
+   */
+  function layoutItem(item:TextMenuItem):Void
+  {
+    if (item == null) return;
+    if (item.atlasText != null)
+    {
+      item.atlasText.scale.set(ITEM_SCALE, ITEM_SCALE);
+      item.width = item.atlasText.width * ITEM_SCALE;
+      item.height = item.atlasText.height * ITEM_SCALE;
+    }
+    item.screenCenter(X);
   }
 
   /**
@@ -176,6 +197,7 @@ class CodeboxEnginesMenu extends Page<OptionsState.OptionsMenuPageName>
       lastMessage = result.message;
     }
 
+    CodeboxFpsPlus.apply();
     refreshLabels();
     updateDescription();
   }
@@ -199,11 +221,36 @@ class CodeboxEnginesMenu extends Page<OptionsState.OptionsMenuPageName>
     updateDescription();
   }
 
+  function onRefreshList():Void
+  {
+    if (prompt != null) return;
+    if (CodeboxRemoteCatalog.isFetching())
+    {
+      lastMessage = 'Already checking the online engine list...';
+      refreshLabels();
+      updateDescription();
+      return;
+    }
+
+    lastMessage = 'Checking the online engine list...';
+    refreshLabels();
+    updateDescription();
+    CodeboxRemoteCatalog.refreshAsync(function(changed:Bool)
+    {
+      lastMessage = changed
+        ? 'Online engine list updated. Reopen this menu to see new engines.'
+        : 'Engine list is up to date.';
+      refreshLabels();
+      updateDescription();
+    });
+  }
+
   function onRestoreDefaults():Void
   {
     if (prompt != null) return;
 
     CodeboxEngine.restoreDefaults();
+    CodeboxFpsPlus.apply();
     lastMessage = 'Restored the default popular engine selection.';
     refreshLabels();
     updateDescription();
@@ -244,6 +291,7 @@ class CodeboxEnginesMenu extends Page<OptionsState.OptionsMenuPageName>
     newPrompt.onYes = function()
     {
       final result = CodeboxEngine.toggle(def.id, true);
+      CodeboxFpsPlus.apply();
       if (result.ok && result.backupPath != null)
       {
         lastMessage = 'Force-enabled ${def.name}. Backup saved to ${result.backupPath}';
@@ -289,7 +337,7 @@ class CodeboxEnginesMenu extends Page<OptionsState.OptionsMenuPageName>
       final popularTag = def.popular ? ' [POPULAR]' : '';
       final label = '${def.name.toUpperCase()} - [$status]$popularTag';
       item.setItem(label, item.callback);
-      item.screenCenter(X);
+      layoutItem(item);
     }
 
     final botplayItem = toolItems.get('botplay');
@@ -297,7 +345,7 @@ class CodeboxEnginesMenu extends Page<OptionsState.OptionsMenuPageName>
     {
       final label = 'AUTO BOTPLAY (ENGINE TOOL) - [${CodeboxEngine.getAutoBotplay() ? 'ON' : 'OFF'}]';
       botplayItem.setItem(label, botplayItem.callback);
-      botplayItem.screenCenter(X);
+      layoutItem(botplayItem);
     }
 
     final practiceItem = toolItems.get('practice');
@@ -305,19 +353,25 @@ class CodeboxEnginesMenu extends Page<OptionsState.OptionsMenuPageName>
     {
       final label = 'AUTO PRACTICE (ENGINE TOOL) - [${CodeboxEngine.getAutoPractice() ? 'ON' : 'OFF'}]';
       practiceItem.setItem(label, practiceItem.callback);
-      practiceItem.screenCenter(X);
+      layoutItem(practiceItem);
+    }
+
+    if (refreshItem != null)
+    {
+      refreshItem.setItem(CodeboxRemoteCatalog.isFetching() ? 'CHECKING ENGINE LIST...' : 'REFRESH ENGINE LIST', refreshItem.callback);
+      layoutItem(refreshItem);
     }
 
     if (defaultsItem != null)
     {
       defaultsItem.setItem('RESTORE POPULAR DEFAULTS', defaultsItem.callback);
-      defaultsItem.screenCenter(X);
+      layoutItem(defaultsItem);
     }
 
     if (backItem != null)
     {
       backItem.setItem('BACK', backItem.callback);
-      backItem.screenCenter(X);
+      layoutItem(backItem);
     }
   }
 
@@ -368,6 +422,9 @@ class CodeboxEnginesMenu extends Page<OptionsState.OptionsMenuPageName>
           text += 'Practice Mode can also be enabled from the pause menu when available.';
           if (!CodeboxRuntime.hasPractice()) text += '\nNo enabled layer currently provides practice.';
         }
+      case 'refresh':
+        text = 'REFRESH ENGINE LIST\nChecks the online catalog of ported engines so new ports can be added without updating the app.';
+        text += CodeboxRemoteCatalog.isFetching() ? '\nChecking online catalog...' : '\nOnline catalog: ${CodeboxRemoteCatalog.getCatalogUrl()}';
       case 'defaults':
         text = 'RESTORE POPULAR DEFAULTS\nRe-enables the curated popular engine layers and turns off the auto tool defaults.';
       case 'back':

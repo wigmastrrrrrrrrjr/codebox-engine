@@ -83,6 +83,9 @@ class CodeboxEngine
   {
     if (initialized) return;
     initialized = true;
+    // Use the last online engine list before reading config so toggles for
+    // newly ported engines are preserved across launches.
+    CodeboxRemoteCatalog.loadCache();
     loadConfig();
     syncEnginePacks();
   }

@@ -152,6 +152,10 @@ class Main extends Sprite
     // George recommends binding the save before FlxGame is created.
     Save.load();
 
+    // Refresh the online list of ported engines in the background. The cached
+    // list is already active; a successful refresh is used on the next launch.
+    funkin.codebox.CodeboxRemoteCatalog.refreshAsync();
+
     #if hxvlc
     // Initialize hxvlc's Handle here so the videos are loading faster.
     Handle.initAsync(function(success:Bool):Void

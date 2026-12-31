@@ -73,11 +73,35 @@ class EngineCatalog
   public static inline final PACK_PREFIX:String = "codebox_";
 
   static var cache:Null<Array<EngineDefinition>> = null;
+  static var remoteCache:Null<Array<EngineDefinition>> = null;
+  static var remoteLoaded:Bool = false;
 
   public static function all():Array<EngineDefinition>
   {
+    if (remoteLoaded && remoteCache != null && remoteCache.length > 0) return remoteCache;
     if (cache == null) cache = build();
     return cache;
+  }
+
+  /**
+   * Replace the catalog with the list downloaded from the online database.
+   */
+  public static function setRemote(defs:Array<EngineDefinition>):Void
+  {
+    if (defs == null || defs.length == 0) return;
+    remoteCache = defs;
+    remoteLoaded = true;
+  }
+
+  public static function clearRemote():Void
+  {
+    remoteCache = null;
+    remoteLoaded = false;
+  }
+
+  public static function isRemote():Bool
+  {
+    return remoteLoaded && remoteCache != null && remoteCache.length > 0;
   }
 
   public static function get(id:String):Null<EngineDefinition>

@@ -1571,7 +1571,7 @@ class Project extends HXProject
     if (isAndroid())
     {
       // Adaptive icons
-      adaptiveIcon = new AdaptiveIcon('art/icons/android/', true);
+      adaptiveIcon = new AdaptiveIcon('codebox-icons/android/', true);
     }
     else if (isIOS())
     {
