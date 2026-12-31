@@ -1261,7 +1261,7 @@ class PlayState extends MusicBeatSubState
       }
       #end
 
-      if (health <= Constants.HEALTH_MIN && !isPracticeMode && !isPlayerDying)
+      if (health <= Constants.HEALTH_MIN && !isPracticeMode && !isPlayerDying && !CodeboxRuntime.shouldPreventDeath())
       {
         vocals?.pause();
 

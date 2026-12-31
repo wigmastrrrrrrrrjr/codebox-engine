@@ -243,7 +243,7 @@ class EngineCatalog
         exclusiveSlots: ["multi-key-engine"],
         conflicts: [],
         conflictReasons: new Map(),
-        tools: ["botplay"],
+        tools: ["botplay", "noDeath"],
         inspectedHaxeFiles: 83,
         inspectionNotes: "Inspected 83 Haxe files. Multi-key support appears across 9 files and botplay/noDeath are handled in OptionsMenu/PlayState. It owns the multi-key slot so it cannot stack with another multi-key layer."
       },

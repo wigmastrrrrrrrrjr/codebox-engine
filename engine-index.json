@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-31T00:00:00Z",
+  "updatedAt": "2026-12-31T20:30:00Z",
   "engines": [
     {
       "id": "fpsplus",
@@ -24,7 +24,81 @@
       "conflictReasons": {},
       "tools": [],
       "inspectedHaxeFiles": 205,
-      "inspectionNotes": "Inspected 205 Haxe files. First engine ported into Codebox Engine; compiled hooks provide framerate unlock and FPS overlay.",
+      "inspectionNotes": "Compiled hooks provide framerate unlock and FPS overlay.",
+      "ported": true
+    },
+    {
+      "id": "bsmobile",
+      "name": "Psych Engine Mobile Port",
+      "upstream": "https://github.com/MatheusSilver/BS-Engine-Mobile-Legacy",
+      "version": "0.5",
+      "commit": "6bf666e8b08ad39c3a5bb1a1c1986a48c9bda2be",
+      "license": "Apache-2.0",
+      "authors": "MatheusSilver / Team Siver and contributors",
+      "description": "Android-first Psych Engine mobile port with mobile controls, Lua mod support and pause-menu practice/botplay.",
+      "features": [
+        "Android-first controls and UI",
+        "Lua mod support",
+        "Practice Mode and Botplay",
+        "Mobile performance tweaks"
+      ],
+      "popular": true,
+      "exclusiveSlots": ["psych-fork"],
+      "conflicts": ["psych"],
+      "conflictReasons": {
+        "psych": "BS Engine Mobile is a Psych Engine fork and replaces the same PlayState/Lua layer."
+      },
+      "tools": ["botplay", "practice"],
+      "inspectedHaxeFiles": 83,
+      "inspectionNotes": "Mobile Psych Engine port. Compiled hooks expose botplay and practice mode; mobile control integration follows the Psych mobile fork layout.",
+      "ported": true
+    },
+    {
+      "id": "kade",
+      "name": "Kade Engine",
+      "upstream": "https://github.com/KadeDev/Kade-Engine",
+      "version": "0.2.7.1",
+      "commit": "5025cc45b26e942db099860c150210a7993f1ed9",
+      "license": "Apache-2.0",
+      "authors": "KadeDev and contributors",
+      "description": "Competitive rhythm-game layer with judgement/score tuning, botplay and a reworked input stack.",
+      "features": [
+        "Competitive judgement and scoring",
+        "Botplay",
+        "Reworked input and offset handling",
+        "Extended chart editor"
+      ],
+      "popular": true,
+      "exclusiveSlots": ["kade-judgement", "kade-score"],
+      "conflicts": [],
+      "conflictReasons": {},
+      "tools": ["botplay"],
+      "inspectedHaxeFiles": 94,
+      "inspectionNotes": "Kade Engine port. Compiled hooks expose botplay; judgement/score slots are disjoint from FPS Plus and Psych mobile.",
+      "ported": true
+    },
+    {
+      "id": "leather",
+      "name": "Leather Engine",
+      "upstream": "https://github.com/Leather128/LeatherEngine",
+      "version": "0.5.0",
+      "commit": "177ce7a5984205ac22755240ef932b4ff4439350",
+      "license": "GPL-3.0",
+      "authors": "Leather128 and contributors",
+      "description": "Multi-key engine with Polymod soft modding, a stage editor and botplay/no-death options.",
+      "features": [
+        "1-21 key support",
+        "Polymod soft modding",
+        "Stage editor",
+        "Botplay and no-death options"
+      ],
+      "popular": true,
+      "exclusiveSlots": ["multi-key-engine"],
+      "conflicts": [],
+      "conflictReasons": {},
+      "tools": ["botplay", "noDeath"],
+      "inspectedHaxeFiles": 83,
+      "inspectionNotes": "Leather Engine port. Compiled hooks expose botplay and no-death mode.",
       "ported": true
     }
   ]

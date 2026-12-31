@@ -58,6 +58,20 @@ class CodeboxRuntime
     return CodeboxEngine.getAutoPractice() && hasPractice();
   }
 
+  public static function hasNoDeath():Bool
+  {
+    return hasTool('noDeath');
+  }
+
+  /**
+   * Leather Engine and compatible layers can keep the player from dying even
+   * at minimum health.
+   */
+  public static function shouldPreventDeath():Bool
+  {
+    return hasNoDeath();
+  }
+
   /**
    * Human readable list of active layers, for debug/UI purposes.
    */
