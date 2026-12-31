@@ -24,6 +24,7 @@ import funkin.ui.FullScreenScaleMode;
 import funkin.ui.transition.stickers.StickerSubState;
 import funkin.util.SwipeUtil;
 import funkin.util.TouchUtil;
+import funkin.codebox.CodeboxRuntime;
 #if FEATURE_MOBILE_ADVERTISEMENTS
 import funkin.mobile.util.AdMobUtil;
 #end
@@ -68,7 +69,12 @@ class PauseSubState extends MusicBeatSubState
     {
       text: 'Enable Practice Mode',
       callback: enablePracticeMode,
-      filter: () -> !(PlayState.instance?.isPracticeMode ?? false)
+      filter: () -> CodeboxRuntime.hasPractice() && !(PlayState.instance?.isPracticeMode ?? false)
+    },
+    {
+      text: 'Enable Bot Play',
+      callback: enableBotPlayMode,
+      filter: () -> CodeboxRuntime.hasBotplay() && !(PlayState.instance?.isBotPlayMode ?? false)
     },
     {text: 'Exit to Menu', callback: quitToMenu},
   ];
@@ -1131,6 +1137,22 @@ class PauseSubState extends MusicBeatSubState
     if (PlayState.instance == null) return;
 
     PlayState.instance.isPracticeMode = true;
+    state.regenerateMenu();
+  }
+
+  /**
+   * Enable Bot Play from the pause menu when an active Codebox engine layer
+   * provides the botplay tool (Psych, Kade, Leather, Altronix, etc.).
+   */
+  static function enableBotPlayMode(state:PauseSubState):Void
+  {
+    if (PlayState.instance == null) return;
+
+    PlayState.instance.isBotPlayMode = true;
+    if (PlayState.instance.playerStrumline != null)
+    {
+      PlayState.instance.playerStrumline.isPlayer = false;
+    }
     state.regenerateMenu();
   }
 

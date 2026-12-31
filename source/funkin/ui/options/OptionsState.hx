@@ -44,6 +44,8 @@ class OptionsState extends MusicBeatState
   public static var instance:OptionsState;
 
   var optionsCodex:Codex<OptionsMenuPageName>;
+  var optionsMenu:OptionsMenu;
+  var codeboxMenu:CodeboxEnginesMenu;
 
   public var drumsBG:FunkinSound;
 
@@ -70,12 +72,14 @@ class OptionsState extends MusicBeatState
     add(optionsCodex);
 
     var options:OptionsMenu = optionsCodex.addPage(Options, new OptionsMenu());
+    optionsMenu = options;
     var preferences:PreferencesMenu = optionsCodex.addPage(Preferences, new PreferencesMenu());
     var controls:ControlsMenu = optionsCodex.addPage(Controls, new ControlsMenu());
     #if FEATURE_LAG_ADJUSTMENT
     var offsets:OffsetMenu = optionsCodex.addPage(Offsets, new OffsetMenu());
     #end
     var saveData:SaveDataMenu = optionsCodex.addPage(SaveData, new SaveDataMenu());
+    codeboxMenu = optionsCodex.addPage(Codebox, new CodeboxEnginesMenu());
 
     options.addSaveDataOptionsItem(saveData);
     options.addExitItem();
@@ -89,6 +93,7 @@ class OptionsState extends MusicBeatState
       offsets.onExit.add(exitOffsets);
       #end
       saveData.onExit.add(optionsCodex.switchPage.bind(Options));
+      codeboxMenu.onExit.add(closeCodeboxPage);
     }
     else
     {
@@ -107,6 +112,18 @@ class OptionsState extends MusicBeatState
     addHitbox();
     hitbox.visible = false;
     #end
+  }
+
+  public function openCodeboxPage():Void
+  {
+    optionsCodex.switchPage(Codebox);
+    if (codeboxMenu != null) codeboxMenu.focusCamera();
+  }
+
+  function closeCodeboxPage():Void
+  {
+    optionsCodex.switchPage(Options);
+    if (optionsMenu != null) optionsMenu.focusCamera();
   }
 
   function exitOffsets():Void
@@ -170,6 +187,7 @@ class OptionsMenu extends Page<OptionsMenuPageName>
     add(items = new TextMenuList());
 
     createItem('PREFERENCES', function() codex.switchPage(Preferences));
+    createItem('CODEBOX ENGINES', function() OptionsState.instance.openCodeboxPage());
     #if mobile
     if (ControlsHandler.hasExternalInputDevice)
     #end
@@ -294,7 +312,7 @@ class OptionsMenu extends Page<OptionsMenuPageName>
     #if NO_FEATURE_TOUCH_CONTROLS
     createItem('EXIT', exit);
     #else
-    backButton = new FunkinBackButton(FlxG.width - 230, FlxG.height - 200, exit, 1.0);
+    backButton = new FunkinBackButton(FlxG.width - 230, FlxG.height - 200, FlxColor.WHITE, exit, 1.0);
     backButton.onConfirmStart.add(function()
     {
       items.busy = true;
@@ -308,6 +326,15 @@ class OptionsMenu extends Page<OptionsMenuPageName>
   function onMenuChange(selected:TextMenuItem):Void
   {
     camFocusPoint.y = selected.y;
+  }
+
+  public function focusCamera():Void
+  {
+    if (camFocusPoint == null || items == null || items.members.length == 0) return;
+    camFocusPoint.y = items.members[items.selectedIndex].y;
+    FlxG.camera.follow(camFocusPoint, null, 0.085);
+    FlxG.camera.deadzone.set(0, CAMERA_MARGIN / 2, FlxG.camera.width, FlxG.camera.height - CAMERA_MARGIN + 40);
+    FlxG.camera.minScrollY = -CAMERA_MARGIN / 2;
   }
 
   function createItem(name:String, callback:Void->Void, fireInstantly = false):TextMenuItem
@@ -356,4 +383,5 @@ enum abstract OptionsMenuPageName(String) to PageName
   public var Preferences = 'preferences';
   public var Offsets = 'offsets';
   public var SaveData = 'saveData';
+  public var Codebox = 'codebox';
 }

@@ -55,6 +55,7 @@ import funkin.play.scoring.Scoring;
 import funkin.play.song.Song;
 import funkin.play.stage.Stage;
 import funkin.save.Save;
+import funkin.codebox.CodeboxRuntime;
 #if FEATURE_CHART_EDITOR
 import funkin.ui.debug.charting.ChartEditorState;
 #end
@@ -761,6 +762,14 @@ class PlayState extends MusicBeatSubState
     if (params.targetInstrumental != null) currentInstrumental = params.targetInstrumental;
     isPracticeMode = params.practiceMode ?? false;
     isBotPlayMode = params.botPlayMode ?? false;
+
+    // Apply Codebox engine tool defaults for normal gameplay, but leave chart
+    // editor playtests in control of their own practice/botplay flags.
+    if (!(params.overrideMusic ?? false))
+    {
+      if (CodeboxRuntime.shouldAutoPractice()) isPracticeMode = true;
+      if (CodeboxRuntime.shouldAutoBotplay()) isBotPlayMode = true;
+    }
     isPlaytestResults = params.playtestResults ?? false;
     isMinimalMode = params.minimalMode ?? false;
     startTimestamp = params.startTimestamp ?? 0.0;

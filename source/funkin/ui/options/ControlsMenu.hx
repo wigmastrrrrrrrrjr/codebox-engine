@@ -7,6 +7,7 @@ import funkin.graphics.FunkinCamera;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.input.gamepad.FlxGamepadInputID;
 import flixel.input.keyboard.FlxKey;
+import flixel.util.FlxColor;
 import funkin.graphics.FunkinSprite;
 import funkin.input.Controls.Device;
 import funkin.input.Controls.Control;
@@ -215,7 +216,7 @@ class ControlsMenu extends Page<OptionsState.OptionsMenuPageName>
     add(popup);
 
     #if FEATURE_TOUCH_CONTROLS
-    var backButton:FunkinBackButton = new FunkinBackButton(FlxG.width - 230, FlxG.height - 200, function():Void
+    var backButton:FunkinBackButton = new FunkinBackButton(FlxG.width - 230, FlxG.height - 200, FlxColor.WHITE, function():Void
     {
       if (controlGrid.enabled && deviceList != null && deviceListSelected == false)
       {

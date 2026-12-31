@@ -51,7 +51,7 @@ class PolymodHandler
   /**
    * Where relative to the executable that mods are located.
    */
-  static final MOD_FOLDER:String =
+  public static final MOD_FOLDER:String =
     #if (REDIRECT_ASSETS_FOLDER && mac)
     '../../../../../../../example_mods'
     #elseif REDIRECT_ASSETS_FOLDER
@@ -101,6 +101,22 @@ class PolymodHandler
     #end
     trace('Initializing Polymod (using all mods)...');
     loadModsByDir(getAllModDirs());
+  }
+
+  /**
+   * Loads the game with user mods plus the enabled Codebox engine packs.
+   * Disabled Codebox packs stay on disk but are excluded from the mod list.
+   */
+  public static function loadCodeboxMods():Void
+  {
+    #if sys
+    // Create the mod root if it doesn't exist.
+    createModRoot();
+    #end
+    funkin.codebox.CodeboxEngine.init();
+    funkin.codebox.CodeboxEngine.syncEnginePacks();
+    trace('Initializing Polymod (using Codebox engine layers)...');
+    loadModsByDir(funkin.codebox.CodeboxEngine.filterModDirs(getAllModDirs()));
   }
 
   /**
@@ -598,8 +614,8 @@ class PolymodHandler
 
     // Forcibly reload Polymod so it finds any new files.
     // This will also register all scripts.
-    // TODO: Replace this with loadEnabledMods().
-    funkin.modding.PolymodHandler.loadAllMods();
+    funkin.codebox.CodeboxEngine.reload();
+    funkin.modding.PolymodHandler.loadCodeboxMods();
 
     // Reload everything that is cached.
     // Currently this freezes the game for a second but I guess that's tolerable?
