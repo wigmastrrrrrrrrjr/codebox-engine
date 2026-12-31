@@ -1,5 +1,7 @@
 export { MatchRoom } from './match-room';
 
+import { handleGameBananaFeed } from './gamebanana';
+
 interface Env {
   MATCH_ROOM: DurableObjectNamespace;
   CODEBOX_R2?: R2Bucket;
@@ -64,7 +66,7 @@ async function authenticate(request: Request, env: Env): Promise<AuthUser | null
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: JSON_HEADERS });
@@ -72,6 +74,10 @@ export default {
 
     if (url.pathname === '/health') {
       return json({ ok: true, service: 'codebox-match-server', time: Date.now() });
+    }
+
+    if (url.pathname === '/mods/gamebanana/feed' && request.method === 'GET') {
+      return handleGameBananaFeed(request, env, ctx);
     }
 
     if (url.pathname === '/match/new' && request.method === 'POST') {
