@@ -11,6 +11,10 @@ class_name = "MatchRoom"
 tag = "v1"
 new_sqlite_classes = ["MatchRoom"]
 
+[[r2_buckets]]
+binding = "CODEBOX_R2"
+bucket_name = "codebox-engine"
+
 [vars]
 # Local development only. Set to "false" in production and configure
 # SUPABASE_URL / SUPABASE_ANON_KEY as Worker secrets.

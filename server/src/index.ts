@@ -2,6 +2,7 @@ export { MatchRoom } from './match-room';
 
 interface Env {
   MATCH_ROOM: DurableObjectNamespace;
+  CODEBOX_R2?: R2Bucket;
   SUPABASE_URL?: string;
   SUPABASE_ANON_KEY?: string;
   ALLOW_DEV_AUTH?: string;

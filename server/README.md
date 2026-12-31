@@ -9,6 +9,21 @@ match room and runs the authoritative 60 Hz timeline.
 **New match:** `POST /match/new`  
 **WebSocket:** `GET /ws/match/<matchId>`
 
+## R2 storage layout
+
+Bucket: `codebox-engine` (binding `CODEBOX_R2`)
+
+Use separate key prefixes rather than a shared root:
+
+```text
+catalog/          engine-index.json and signed catalogs
+engines/          downloadable .cbe engine packs
+mods/             imported / GameBanana mod files and caches
+saves/            encrypted save backups
+assets/           optional shared assets
+temp/             expiring lobby uploads / staging
+```
+
 ## Architecture
 
 ```text
