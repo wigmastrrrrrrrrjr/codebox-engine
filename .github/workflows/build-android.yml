@@ -93,6 +93,25 @@ jobs:
           haxelib --global run hmm install -q
           haxelib --global list
 
+      - name: Patch Lime Android signing config for v1/v2/v3 signatures
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('.haxelib/lime/git/templates/android/template/app/build.gradle')
+          s = p.read_text()
+          marker = 'keyPassword project.KEY_STORE_ALIAS_PASSWORD'
+          if 'enableV1Signing' not in s and marker in s:
+              s = s.replace(
+                  marker,
+                  marker + '\n\t\t\tenableV1Signing true\n\t\t\tenableV2Signing true\n\t\t\tenableV3Signing true'
+              )
+              p.write_text(s)
+              print('Patched Lime Android signing config')
+          else:
+              print('Lime signing config already patched or marker not found')
+          PY
+
       - name: Build hxcpp and Lime tools
         shell: bash
         run: |
@@ -187,6 +206,14 @@ jobs:
           test -n "$APK_PATH"
           cp "$APK_PATH" artifacts/codebox-engine-android.apk
           ls -lh artifacts/codebox-engine-android.apk
+
+      - name: Verify APK signature and icon metadata
+        shell: bash
+        run: |
+          APK=artifacts/codebox-engine-android.apk
+          BUILD_TOOLS="${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools/35.0.0"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | head -30
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
