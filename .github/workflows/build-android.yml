@@ -93,7 +93,6 @@ jobs:
           cd .haxelib/hxcpp/git/tools/hxcpp
           haxe compile.hxml
           cd ../../../../..
-          haxelib --always run lime setup
           haxelib run lime rebuild hxcpp
 
       - name: Build Lime NDLLs
