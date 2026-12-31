@@ -152,7 +152,38 @@ Only safe, pure subsets should be exposed:
 Any other library must be explicitly added in a future API version with its
 own capability gate.
 
-### 4.3 Capabilities
+### 4.3 Network isolation — zero internet access
+
+The Lua VM has **zero internet/network access**. This is not an opt-in
+permission: no pack can request or receive network access.
+
+The sandbox must not expose or provide any of the following:
+
+```text
+sockets, TCP/UDP, DNS, HTTP, HTTPS, WebSocket, WebRTC,
+URL fetching, URLLoader, XMLHttpRequest, fetch(),
+lime.net, sys.net, Android networking/intents, remote asset loading
+```
+
+Implementation requirements:
+
+- No `network`, `http`, `fetch`, `download`, or `remote` capability exists.
+- Any manifest capability beginning with `network`, `http`, `socket`, or
+  `web` is rejected as unknown/forbidden.
+- Lua host callbacks must not perform network requests on behalf of a pack.
+- A pack cannot ask the host to fetch a URL, open an external page, or load
+  remote assets. All assets must be inside the `.cbe` archive or already
+  present in the pack's local virtual filesystem.
+- Network operations such as multiplayer, engine catalog refresh, and mod
+  downloads happen only in the shell/host before the Lua VM is started; the
+  VM receives no networking handles or credentials.
+- Do not expose Haxe/OpenFL/Lime networking classes or native FFI bindings.
+- For defense in depth, the script runtime can run in a separate Android
+  `isolatedProcess` with no app permissions and communicate with the game only
+  through a validated IPC protocol. At minimum, the in-process Lua sandbox must
+  have no network API surface.
+
+### 4.4 Capabilities
 
 Capabilities are opt-in and checked on every host API call:
 
@@ -168,13 +199,13 @@ audio.play           request approved audio playback
 Not allowed for v1:
 
 - reading/writing arbitrary device files
-- network access
+- **any network/internet access (hard-denied, no capability)**
 - launching apps/intents
 - accessing contacts/device identifiers
 - loading native code
 - writing outside the pack's namespaced save area
 
-### 4.4 Resource limits
+### 4.5 Resource limits
 
 The host must enforce per-pack limits:
 
