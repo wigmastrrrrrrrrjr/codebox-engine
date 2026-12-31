@@ -14,7 +14,7 @@ on:
       - '.github/workflows/build-android.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-android:
@@ -159,3 +159,27 @@ jobs:
           path: artifacts/codebox-engine-android.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish GitHub Release 1.0.0
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: v1.0.0
+          RELEASE_NAME: Codebox Engine 1.0.0
+        run: |
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$RELEASE_TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "$RELEASE_NAME" \
+              --latest
+            gh release upload "$RELEASE_TAG" artifacts/codebox-engine-android.apk \
+              --repo "$GITHUB_REPOSITORY" \
+              --clobber
+          else
+            gh release create "$RELEASE_TAG" artifacts/codebox-engine-android.apk \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "$RELEASE_NAME" \
+              --notes "Codebox Engine 1.0.0 Android APK, built automatically from commit ${GITHUB_SHA}." \
+              --latest
+          fi
