@@ -96,6 +96,11 @@ jobs:
           haxelib --always run lime setup
           haxelib run lime rebuild hxcpp
 
+      - name: Build Lime NDLLs
+        shell: bash
+        run: |
+          haxelib run lime rebuild cpp -64
+
       - name: Configure Lime for Android
         shell: bash
         run: |
