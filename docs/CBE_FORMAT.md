@@ -1,9 +1,14 @@
 # Codebox Engine (CBE) Pack Format — Draft 0.1
 
 A `.cbe` file is a signed, sandboxed addon archive for Codebox Engine. Packs can
-contain Lua scripts, charts, images, audio, and other mod data. Packs are
+contain CBL scripts, charts, images, audio, and other mod data. Packs are
 untrusted input: the game must treat every `.cbe` as hostile until it has been
 verified and loaded inside the sandbox.
+
+Scriptable packs use **CBL (Codebox Lua)**, Codebox Engine's restricted modding
+dialect and API. CBL is Lua-compatible source compiled by the host, but it is
+not standard Lua: the standard runtime is replaced with a fixed CBL API surface
+that can only access files inside the game's virtual filesystem.
 
 > Draft status: the format is documented before implementation so addon authors
 > and the runtime can be built against the same security model.
@@ -17,7 +22,7 @@ my-addon.cbe
   manifest.json          required
   signature.json         required for published packs
   scripts/
-    main.lua             required for script packs
+    main.cbl             required for script packs
   data/
     ...
   assets/
@@ -45,7 +50,8 @@ Example:
   "name": "My Addon",
   "version": "1.0.0",
   "type": "script",
-  "entry": "scripts/main.lua",
+  "language": "cbl",
+  "entry": "scripts/main.cbl",
   "api_version": "1.0",
   "min_game_version": "2.2.0",
   "author": "Your Name",
@@ -59,7 +65,7 @@ Example:
   "dependencies": [],
   "conflicts": [],
   "files": {
-    "scripts/main.lua": {
+    "scripts/main.cbl": {
       "sha256": "hex...",
       "size": 1234
     }
@@ -76,6 +82,7 @@ Required fields:
 | `name` | Display name. |
 | `version` | Semantic version. |
 | `type` | `script`, `content`, or `runtime`. |
+| `language` | Required for `script` packs. Must be `"cbl"`. |
 | `entry` | Required for `script` packs. Must be a relative path inside the pack. |
 | `api_version` | CBE API version range. |
 | `min_game_version` | Minimum Codebox Engine version. |
@@ -100,8 +107,10 @@ Loaded through the asset/data pipeline.
 
 ### `script`
 
-Contains a Lua entrypoint and optional assets. Lua runs inside the sandboxed
-runtime and can only call the documented CBE host APIs.
+Contains a CBL entrypoint and optional assets. CBL runs inside the sandboxed
+runtime and can only call the documented CBL host APIs. The source file uses
+the `.cbl` extension and Lua-compatible syntax, but the available globals and
+libraries are the CBL subset only.
 
 ### `runtime`
 
@@ -110,10 +119,34 @@ existing compiled Android runtime add-on; it must not contain raw `.hx` source
 or downloaded native libraries that the app tries to load from writable storage.
 Runtime activation is handled by the host's restart controller.
 
-## 4. Lua sandbox
+## 4. CBL sandbox
 
-The Lua VM is a live scripting environment, but scripts must be isolated from
-the host environment and the device. Each pack gets its own Lua state.
+**CBL (Codebox Lua)** is the only scripting language accepted by the CBE
+runtime. It is a restricted Lua-compatible dialect whose host API is limited to
+game-scoped operations. Scripts must be isolated from the host environment and
+the device. Each pack gets its own CBL/Lua state.
+
+### 4.0 File access boundary
+
+CBL code can only access files inside the game's virtual filesystem. It cannot
+open, read, write, list, or execute host/device files.
+
+Allowed virtual roots are:
+
+```text
+game:   read-only base game assets and data
+pack:   read-only files inside the current .cbe archive
+save:   read/write only the current pack's namespaced save data
+```
+
+Rules:
+
+- No host filesystem paths, absolute paths, `..` traversal, `file://`, or URLs.
+- `game:` access is read-only.
+- `pack:` access is read-only and scoped to the current pack ID/hash.
+- Writes are only allowed through `cbl.save.*` into the pack's own namespace.
+- The host resolves all virtual paths; CBL never receives real device paths.
+- The VM has zero internet/network access (see 4.3).
 
 ### 4.1 Blocked globals / libraries
 
@@ -220,6 +253,32 @@ The host must enforce per-pack limits:
 A pack that exceeds limits is unloaded and reported as failed; it must not take
 down the game process.
 
+### 4.6 CBL API surface (draft)
+
+CBL scripts use a fixed `cbl` namespace. There are no raw file, OS, or network
+globals.
+
+```lua
+cbl.version                     -- host API version string
+cbl.log(level, message)         -- host-controlled log with quota
+cbl.assets.exists(path)         -- virtual path: game:... or pack:...
+cbl.assets.readText(path)       -- game-scoped virtual files only
+cbl.assets.readBytes(path)      -- plain byte array/table, size-limited
+cbl.assets.list(path)           -- list a virtual directory
+cbl.save.get(key)               -- current pack's namespaced save only
+cbl.save.set(key, value)        -- plain serializable values only
+cbl.save.delete(key)
+cbl.events.on(name, callback)   -- listen to approved events
+```
+
+Paths must use `game:` or `pack:` virtual roots. Host filesystem paths,
+absolute paths, parent traversal, URLs, and arbitrary `require` paths are
+rejected.
+
+All API calls validate argument types, capability grants, pack ownership, and
+resource limits before returning plain data. The API returns copies/tables, not
+handles or userdata that could escape the sandbox.
+
 ## 5. Lifecycle hooks (draft API)
 
 Script packs can optionally define these global functions:
@@ -292,7 +351,7 @@ The runtime must:
 ```text
 my-addon/
   manifest.json
-  scripts/main.lua
+  scripts/main.cbl
   assets/
 ```
 
