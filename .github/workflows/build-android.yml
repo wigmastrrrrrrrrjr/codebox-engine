@@ -132,19 +132,39 @@ jobs:
           export ANDROID_SETUP=true
           haxelib run lime rebuild android -release
 
-      - name: Generate signing key and .env
+      - name: Configure persistent signing key and .env
         shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.CODEBOX_KEYSTORE_BASE64 }}
+          KEYSTORE_ALIAS: ${{ secrets.CODEBOX_KEYSTORE_ALIAS }}
+          KEYSTORE_PASSWORD: ${{ secrets.CODEBOX_KEYSTORE_PASSWORD }}
         run: |
-          keytool -genkeypair -v \
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Missing CODEBOX_KEYSTORE_BASE64 repository secret."
+            exit 1
+          fi
+          if [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Missing CODEBOX_KEYSTORE_PASSWORD repository secret."
+            exit 1
+          fi
+          if [ -z "$KEYSTORE_ALIAS" ]; then
+            echo "::error::Missing CODEBOX_KEYSTORE_ALIAS repository secret."
+            exit 1
+          fi
+
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$GITHUB_WORKSPACE/codebox-release.keystore"
+          test -s "$GITHUB_WORKSPACE/codebox-release.keystore"
+
+          # Verify the key is readable and show only public certificate info.
+          keytool -list -v \
             -keystore "$GITHUB_WORKSPACE/codebox-release.keystore" \
-            -alias codebox \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass codebox123 -keypass codebox123 \
-            -dname "CN=Codebox Engine, O=Codebox, C=US"
+            -alias "$KEYSTORE_ALIAS" \
+            -storepass "$KEYSTORE_PASSWORD" | grep -E "Alias name|SHA256:|Owner:"
+
           cat > .env <<EOF
           KEYSTORE_PATH=$GITHUB_WORKSPACE/codebox-release.keystore
-          KEYSTORE_ALIAS=codebox
-          KEYSTORE_PASSWORD=codebox123
+          KEYSTORE_ALIAS=$KEYSTORE_ALIAS
+          KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD
           EOF
 
       - name: Build Android APK
@@ -176,7 +196,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish GitHub Release 1.0.0
+      - name: Publish GitHub Release 2.2.0
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
