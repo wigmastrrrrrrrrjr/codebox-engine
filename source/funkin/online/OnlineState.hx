@@ -265,7 +265,7 @@ class OnlineState extends MusicBeatState
 
     if (spinner != null)
     {
-      spinner.rotation += 160 * elapsed;
+      spinner.angle = (spinner.angle + 160 * elapsed) % 360;
       spinner.visible = selectedCard != null;
     }
 
